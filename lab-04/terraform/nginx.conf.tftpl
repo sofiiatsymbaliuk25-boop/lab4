@@ -1,0 +1,18 @@
+upstream web_backend {
+%{ for name in backends ~}
+    server ${name}:80;
+%{ endfor ~}
+}
+
+server {
+    listen 80;
+
+    location / {
+        proxy_pass http://web_backend;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+
+        proxy_connect_timeout 2s;
+        proxy_next_upstream error timeout http_502 http_503;
+    }
+}
